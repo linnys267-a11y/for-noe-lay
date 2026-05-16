@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Favorite Person - Noe Lay</title>
+    <style>
+        /* Cinematic Romantic Mood */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0d0b0c; /* Deep Elegant Dark */
+            color: #f3f3f3;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* နှင်းကျသလို ရိုမန်တစ်ဆန်ဆန် ပွင့်ဖတ်လေးများ ပျံဝဲမည့် နေရာ */
+        #petal-container {
+            position: fixed;
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* အစဦးဆုံး ပေါ်လာမည့် စာအိတ်ပိတ်ရုပ်စနစ် (Intro Overlay) */
+        #intro-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0d0b0c;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.8s ease-in-out;
+        }
+
+        .intro-card {
+            background: linear-gradient(145deg, #141214 0%, #0a090a 100%);
+            border: 1px solid rgba(255, 105, 180, 0.2);
+            padding: 40px 30px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            max-width: 340px;
+            width: 80%;
+        }
+
+        .intro-card p {
+            color: #ffb6c1;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Letters Container ကို စာအိတ်/စာလွှာ ပုံစံ Vignette Look ပေးခြင်း */
+        .envelope-card {
+            background: linear-gradient(145deg, #141214 0%, #0a090a 100%);
+            border: 1px solid rgba(255, 105, 180, 0.15); /* Soft Pink Border */
+            padding: 35px 22px;
+            border-radius: 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(255, 105, 180, 0.05);
+            max-width: 380px;
+            width: 90%;
+            z-index: 10;
+            text-align: center;
+            box-sizing: border-box;
+            position: relative;
+            margin: 20px auto;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s ease-out;
+        }
+
+        /* စာအိတ်ဖွင့်လိုက်ချိန် ပြသမည့်ပုံစံ */
+        .envelope-card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* နှလုံးသားပုံစံ Soft Neon Glow */
+        .heart-icon {
+            font-size: 2.2rem;
+            color: #ff69b4;
+            text-shadow: 0 0 15px rgba(255, 105, 180, 0.6);
+            animation: pulse 1.8s infinite;
+            margin-bottom: 10px;
+        }
+
+        /* မွေးနေ့ရှင်ပုံအတွက် Cinematic Glow Profile Style (အဝိုင်းပုံစံ) */
+        .profile-pic-area {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 15px auto 10px auto;
+            border: 2.5px solid rgba(255, 105, 180, 0.6);
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+            animation: float 4s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+            display: block;
+        }
+
+        .profile-pic {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Noe Lay စာသားအတွက် စတိုင် */
+        .name-label {
+            font-size: 0.95rem;
+            color: #ffb6c1;
+            font-weight: 500;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff69b4, #ffb6c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            z-index: 2;
+            position: relative;
+        }
+
+        /* စာသားတစ်ခုချင်းစီကို နူးညံ့ပြီး ဖတ်ရလွယ်အောင် စီစဉ်ခြင်း */
+        .wish-text {
+            font-size: 1.02rem;
+            line-height: 1.85;
+            color: #e0e0e0;
+            text-align: left;
+            margin-bottom: 25px;
+            white-space: normal;
+            font-weight: 300;
+        }
+
+        .highlight-text {
+            color: #ffb6c1;
+            font-weight: 500;
+            border-bottom: 1px dashed rgba(255, 182, 193, 0.4);
+        }
+
+        /* Music Controller Button Floating */
+        .music-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 105, 180, 0.1);
+            border: 1px solid rgba(255, 105, 180, 0.3);
+            color: #ff69b4;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            transition: all 0.3s ease;
+        }
+
+        /* Elegant Interaction Button */
+        .btn-reveal {
+            background: transparent;
+            color: #ff69b4;
+            border: 1.5px solid #ff69b4;
+            padding: 12px 30px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.1);
+        }
+
+        .btn-reveal:hover {
+            background: #ff69b4;
+            color: #0d0b0c;
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Surprise Pop-up Box */
+        .popup {
+            position: fixed;
+            top: 50%; 
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: #1a1619;
+            border: 1px solid #ff69b4;
+            padding: 30px 20px;
+            border-radius: 20px;
+            z-index: 100;
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: 0 0 100px rgba(0,0,0,0.9);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .popup.active {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup h2 {
+            color: #ff69b4;
+            margin-top: 0;
+        }
+
+        /* Falling Petals Animation */
+        .petal {
+            position: absolute;
+            background: #ff69b4;
+            border-radius: 150% 0 150% 150%;
+            opacity: 0.3;
+            animation: fall linear infinite;
+        }
+
+        /* Keyframes */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.1); opacity: 1; text-shadow: 0 0 25px rgba(255, 105, 180, 0.9); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes fall {
+            0% { top: -20px; transform: translateX(0) rotate(0deg); }
+            100% { top: 105vh; transform: translateX(100px) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <div class="intro-card">
+            <div style="font-size: 3.5rem; margin-bottom: 15px; animation: float 3s ease-in-out infinite;">✉️</div>
+            <p>You have a special letter from someone...</p>
+            <button class="btn-reveal" onclick="openLetter()">Open Letter ✨</button>
+        </div>
+    </div>
+
+    <div id="petal-container"></div>
+
+    <div class="envelope-card" id="mainCard">
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()">⏸️</button>
+
+        <audio id="bgMusic" loop>
+            <source src="perfect.mp3" type="audio/mpeg">
+        </audio>
+
+        <div class="heart-icon">💖</div>
+        
+        <div class="profile-pic-area">
+            <img src="noe_lay.jpg" alt="Noe Lay" class="profile-pic">
+        </div>
+
+        <div class="name-label">Noe Lay</div>
+        
+        <h1>Happy Birthday, Noe Lay</h1>
+        
+        <div class="wish-text">
+            <span class="highlight-text">မေလ ၁၈</span> က အကို့အတွက် သာမန်နေ့တစ်နေ့မဟုတ်ဘူး <span class="highlight-text">Special day</span>။ အကို အရမ်းချစ်တဲ့လူတစ်ယောက် ဒီလောကထဲကို ရောက်လာတဲ့နေ့လေးမို့။ <br><br>
+            အကို အများကြီး perfect မဖြစ်နိုင်ဘူး။ တစ်ခါတစ်လေ overthinking တွေလည်းရှိမယ်။ ဒါပေမဲ့ ဘယ်လောက်ကြာကြာ စောင့်ရစောင့်ရ ကိုယ်စောင့်နိုင်ပါတယ် နိုးလေးရယ်။ ဘာလို့ဆို ကိုယ်ချစ်တာ နိုးတစ်ယောက်တည်းမို့လို့လေ။ <br><br>
+            နိုးက ကလေးဆန်ပေမယ့် အဲ့ဒါလေးတွေကပဲ အကို့ကိုပိုချစ်မိစေခဲ့တာ။
+        </div>
+
+        <button class="btn-reveal" onclick="showSurprise()">ရန်ကုန်ပြန်ရောက်ရင်.. ✨</button>
+    </div>
+
+    <div class="popup" id="surprisePopup">
+        <h2>အကို့ရဲ့ စိတ်ကူး 💍</h2>
+        <p style="line-height: 1.8; color: #e0e0e0;">
+            တစ်နေ့နေ့ နိုးလေး Myanmar ပြန်လာတဲ့အချိန် အခုလို ဖုန်းကနေ birthday wish ပေးနေရတာမဟုတ်ဘဲ နိုးဘေးမှာထိုင်ပြီး cake ခွဲပေးချင်တယ်။ <br><br>
+            ပြီးတော့ <strong style="color: #ff69b4; font-size: 1.2rem;">(လက်ထပ်ကြရအောင်)</strong> လို့ ကိုတကယ်ပြောချင်တယ်။ ❤️
+        </p>
+        <p style="font-size: 0.9rem; color: #a0a0a0; margin-top: 15px;">
+            Happy Birthday again pr my favorite person Noe Lay ရေ။ အကိုနဲ့လည်း အကြာကြီးလက်မလွှတ်ဘဲ ရှိပေးပါနော်။
+        </p>
+        <button class="btn-reveal" style="padding: 8px 20px; margin-top: 15px;" onclick="closeSurprise()">Close</button>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+
+        function createPetals() {
+            const container = document.getElementById('petal-container');
+            if (container) {
+                for (let i = 0; i < 25; i++) {
+                    const petal = document.createElement('div');
+                    petal.classList.add('petal');
+                    petal.style.left = Math.random() * 100 + 'vw';
+                    petal.style.width = Math.random() * 8 + 6 + 'px';
+                    petal.style.height = Math.random() * 8 + 6 + 'px';
+                    petal.style.animationDuration = Math.random() * 3 + 4 + 's';
+                    petal.style.animationDelay = Math.random() * 5 + 's';
+                    container.appendChild(petal);
+                }
+            }
+        }
+        
+        // စာအိတ်ဖွင့်ပြီး သီချင်းတန်းဖွင့်မည့် စနစ်
+        function openLetter() {
+            // Intro အဖုံးကို ဖျောက်လိုက်ခြင်း
+            const overlay = document.getElementById('intro-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 800);
+
+            // ပင်မကတ်ပြားကို လှပစွာ ပြသခြင်း
+            const mainCard = document.getElementById('mainCard');
+            mainCard.classList.add('show');
+
+            // ပွင့်ဖတ်လေးများ စတင်ကျဆင်းစေခြင်း
+            createPetals();
+
+            // သီချင်းကို တိုက်ရိုက်တန်းဖွင့်ခြင်း (User က ခလုတ်နှိပ်လိုက်တာဖြစ်လို့ Browser က ကျိန်းသေ အသံပေးဖွင့်ပါတယ်)
+            music.play().then(() => {
+                musicBtn.innerText = "⏸️";
+            }).catch(e => {
+                console.log("Audio play failed:", e);
+            });
+        }
+
+        function toggleMusic() {
+            if (music.paused) {
+                music.play().then(() => {
+                    musicBtn.innerText = "⏸️";
+                });
+            } else {
+                music.pause();
+                musicBtn.innerText = "🎵";
+            }
+        }
+
+        function showSurprise() {
+            const popup = document.getElementById('surprisePopup');
+            if (popup) popup.classList.add('active');
+        }
+        function closeSurprise() {
+            const popup = document.getElementById('surprisePopup');
+            if (popup) popup.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
